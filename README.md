@@ -39,6 +39,7 @@ Basic_ML_project/
 ├── ASSIGNMENT.md               # Original assignment description
 ├── RESEARCH_AND_DISCOVERIES.md  # Comprehensive research analysis report
 ├── DATASET_QUALITY_REPORT.md   # Manager-facing feasibility and data quality report
+├── SAMPLE_OUTPUTS.md           # Task 3 sample outputs for 5 validation cases
 ├── Dockerfile                  # Containerization file (Bonus deliverable)
 ├── requirements.txt            # Package dependencies
 └── README.md                   # Setup instructions (this file)
@@ -72,10 +73,10 @@ Grid showing true positive, negative, and error counts across the 8 career choic
 
 ---
 
-## **Key Data Discoveries**
-For a detailed statistical breakdown of correlations, mutual information scores, per-profession T-tests, Chi-Square significance tests, and threshold optimization experiments, see **[RESEARCH_AND_DISCOVERIES.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/RESEARCH_AND_DISCOVERIES.md)**. 
-
-To present the findings directly to senior stakeholders, see the **[DATASET_QUALITY_REPORT.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/DATASET_QUALITY_REPORT.md)**.
+## **Key Data Discoveries & Deliverables**
+* **Statistical Exploration**: For a detailed breakdown of correlations, mutual information, per-profession T-tests, Chi-Square significance, and threshold optimization, see **[RESEARCH_AND_DISCOVERIES.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/RESEARCH_AND_DISCOVERIES.md)**. 
+* **Management Report**: To present the findings directly to senior stakeholders, see **[DATASET_QUALITY_REPORT.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/DATASET_QUALITY_REPORT.md)**.
+* **Confidence Scorer Validation**: To review the validation of our hybrid scoring algorithm and its exact outputs for 5 edge-case personas, see **[SAMPLE_OUTPUTS.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/SAMPLE_OUTPUTS.md)** (satisfies Task 3 requirements).
 
 ---
 
@@ -106,3 +107,9 @@ Verify the API validation and prediction logic:
 python -m pytest api/tests/test_api.py
 ```
 *(All 3 tests will run and pass, confirming endpoints are functional).*
+
+### **4. API Documentation (Swagger & OpenAPI)**
+FastAPI auto-generates interactive API documentation at startup. Once you run the local server (using `uvicorn api.main:app --reload`), you can access these pages directly:
+* **Interactive Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs) (Allows you to send test prediction payloads directly in the browser).
+* **Structured ReDoc Documentation**: [http://localhost:8000/redoc](http://localhost:8000/redoc) (Clean, design-friendly layout).
+* **Raw OpenAPI JSON**: [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json) (The underlying API schema spec).
