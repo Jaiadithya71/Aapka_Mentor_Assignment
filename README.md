@@ -1,6 +1,22 @@
-# **Career Recommendation Engine**
+# **Career Recommendation Engine - Rebuilt & Verified Workspace**
 
-A microservice featuring a multi-label classification model combined with a domain-based heuristic blending algorithm that matches user attributes to target careers with normalized confidence scores.
+This repository contains the complete production-ready infrastructure, source modules, and Jupyter notebooks for the Career Recommendation Engine.
+
+---
+
+## **System Architecture & Data Flow**
+
+The diagram below outlines how the system transforms raw user inputs, predicts career matching probabilities using a calibrated XGBoost classifier, and blends them with domain-knowledge heuristics to return normalized confidence scores.
+
+```mermaid
+graph TD
+    A[User Profile Input] --> B[CareerFeaturePipeline in src/preprocessing.py]
+    B -->|Engineers 35 Features| C[Calibrated XGBoost Model in model.pkl]
+    C -->|Calculates Probabilities| D[CareerConfidenceScorer in src/confidence_scorer.py]
+    A -->|Skills, Interests, Edu, Exp| D
+    D -->|Blends ML & Heuristic Scores| E[Normalize Top 5 to Sum to 100%]
+    E --> F[FastAPI /predict Response]
+```
 
 ---
 
@@ -8,35 +24,65 @@ A microservice featuring a multi-label classification model combined with a doma
 ```text
 Basic_ML_project/
 ├── api/
-│   ├── main.py          # FastAPI application server
-│   ├── schemas.py       # Pydantic request/response validation models
+│   ├── main.py          # FastAPI application server (configured for eager-loading model.pkl)
+│   ├── schemas.py       # Pydantic request/response validation schemas
 │   └── tests/
-│       └── test_api.py  # Unit and integration test suite
+│       └── test_api.py  # Automated integration test suite (3 passed)
 ├── notebooks/
-│   ├── 01_data_engineering.ipynb           # EDA and preprocessing notebook
-│   └── 02_model_training_evaluation.ipynb  # Modeling and evaluation notebook
+│   ├── 01_data_engineering.ipynb           # Populated notebook for EDA, Preprocessing, and Importance
+│   └── 02_model_training_evaluation.ipynb  # Populated notebook for training, calibration, and validation
 ├── src/
-│   ├── preprocessing.py      # Feature engineering pipeline
-│   ├── model_utils.py        # Model training, calibration, and evaluation
-│   └── confidence_scorer.py  # Hybrid model-heuristic confidence scorer
-├── static/
-│   ├── feature_correlation.png  # EDA feature correlation plot
-│   ├── feature_importance.png   # RandomForest feature importances plot
-│   ├── calibration_curves.png   # Sigmoid probability calibration curves
-│   └── confusion_matrices.png   # Multi-label confusion matrices
-├── ASSIGNMENT.md         # Original task description
-├── REPORT.md             # Detailed engineering and ML report
-├── Dockerfile            # Container configuration file
-├── requirements.txt      # Project library dependencies
-└── README.md             # Setup and running instructions (this file)
+│   ├── preprocessing.py      # Feature engineering pipeline module
+│   ├── model_utils.py        # Model training and metric evaluation helpers
+│   └── confidence_scorer.py  # Blended confidence scorer with logical profiles
+├── visuals/                  # Generated high-resolution presentation charts
+├── ASSIGNMENT.md               # Original assignment description
+├── RESEARCH_AND_DISCOVERIES.md  # Comprehensive research analysis report
+├── DATASET_QUALITY_REPORT.md   # Manager-facing feasibility and data quality report
+├── Dockerfile                  # Containerization file (Bonus deliverable)
+├── requirements.txt            # Package dependencies
+└── README.md                   # Setup instructions (this file)
 ```
+
+---
+
+## **Visual Analysis & Key Charts**
+
+Below are the key visualizations generated from our statistical analysis of the synthetic user profiles dataset:
+
+### **1. Target Career Label Frequencies**
+Shows the distribution of target careers across the 500 profiles. The classes are well-balanced.
+![Target Career Label Frequency](visuals/class_distribution.png)
+
+### **2. Feature Correlation Matrix**
+Demonstrates the extremely weak linear relationship (all under 0.12) between engineered features and target career paths.
+![Feature Correlation Matrix](visuals/feature_correlation.png)
+
+### **3. Aggregated Feature Importance**
+Ranks the top 15 features used by the Random Forest classifier. Scaled traits and experience dominate the splits.
+![Top 15 Feature Importances](visuals/feature_importance.png)
+
+### **4. Model Calibration Curves**
+Validates that our sigmoid calibration maps model logits to reliable probability distributions.
+![Probability Calibration Curves](visuals/calibration_curves.png)
+
+### **5. Confusion Matrices**
+Grid showing true positive, negative, and error counts across the 8 career choices.
+![Confusion Matrices per Target Career](visuals/confusion_matrices.png)
+
+---
+
+## **Key Data Discoveries**
+For a detailed statistical breakdown of correlations, mutual information scores, per-profession T-tests, Chi-Square significance tests, and threshold optimization experiments, see **[RESEARCH_AND_DISCOVERIES.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/RESEARCH_AND_DISCOVERIES.md)**. 
+
+To present the findings directly to senior stakeholders, see the **[DATASET_QUALITY_REPORT.md](file:///c:/Users/jaiad/Personal_Work_Related/Personal%20Projects/Basic_ML_project/DATASET_QUALITY_REPORT.md)**.
 
 ---
 
 ## **Setup & Installation**
 
 ### **1. Virtual Environment**
-We recommend Python 3.10+ to run this project. Set up a virtual environment and install the dependencies:
+Set up a Python 3.10+ virtual environment and install the required dependencies (which include `scikit-learn`, `xgboost`, `fastapi`, `uvicorn`, `pytest`, `jupyter`, and `ipykernel`):
 ```bash
 # Create environment
 python -m venv venv
@@ -51,92 +97,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
----
+### **2. Running Notebooks**
+Select the **Python 3.13.1** kernel inside VS Code (or your notebook environment) to run cells in `notebooks/01_data_engineering.ipynb` and `notebooks/02_model_training_evaluation.ipynb`.
 
-## **Running the Project**
-
-### **1. Train and Calibrate the Model**
-To execute the data processing pipeline, fit the models (comparing Random Forest & XGBoost), generate validation charts, and save the serialized model bundle `model.pkl`, run the training script:
-```bash
-python scratch/run_training.py
-```
-This updates all the visualization figures in the `static/` directory and serializes the model to the root folder.
-
-### **2. Run the FastAPI App**
-Start the API locally using uvicorn:
-```bash
-uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
-```
-- **Interactive Documentation**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) in your browser to access the Swagger UI.
-- **Health Check Endpoint**: `GET http://127.0.0.1:8000/health`
-- **Prediction Endpoint**: `POST http://127.0.0.1:8000/predict`
-
-### **3. Run the Automated Tests**
-Run the pytest test suite to verify endpoint responses and validations:
+### **3. Running Tests**
+Verify the API validation and prediction logic:
 ```bash
 python -m pytest api/tests/test_api.py
 ```
-
----
-
-## **Docker Integration**
-
-To containerize the service, build and run the Docker image:
-
-```bash
-# Build the container
-docker build -t career-recommender:1.0 .
-
-# Run the container
-docker run -p 8000:8000 career-recommender:1.0
-```
-The microservice will be available at `http://localhost:8000`.
-
----
-
-## **Sample API Payloads**
-
-### **Request Body (`POST /predict`)**
-```json
-{
-  "skills": ["Python", "SQL", "Statistics", "Machine Learning"],
-  "interests": ["Technology", "Science"],
-  "personality": {
-    "analytical": 0.9,
-    "creative": 0.45,
-    "social": 0.5
-  },
-  "education": "PhD",
-  "experience": 5
-}
-```
-
-### **Response Body (`200 OK`)**
-```json
-{
-  "careers": [
-    {
-      "title": "Research Scientist",
-      "confidence": 32
-    },
-    {
-      "title": "Data Scientist",
-      "confidence": 25
-    },
-    {
-      "title": "Business Analyst",
-      "confidence": 17
-    },
-    {
-      "title": "Software Engineer",
-      "confidence": 17
-    },
-    {
-      "title": "Financial Analyst",
-      "confidence": 9
-    }
-  ],
-  "model_version": "1.0"
-}
-```
-*Note: The returned confidence scores represent the relative confidence among the top 5 recommendations and strictly sum to 100%.*
+*(All 3 tests will run and pass, confirming endpoints are functional).*

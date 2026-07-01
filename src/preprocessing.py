@@ -51,20 +51,20 @@ class CareerFeaturePipeline(BaseEstimator, TransformerMixin):
         exp = X[['experience']]
         self.scaler_experience.fit(exp)
         
-        # Initialize feature names by transforming a small mock sample
+        # Initialize feature names list
         mock_transformed = self._transform_internal(X.iloc[:2])
         self.feature_names = list(mock_transformed.columns)
         return self
         
     def transform(self, X):
         transformed = self._transform_internal(X)
-        # Reorder to ensure alignment with fitted feature names
+        # Ensure exact column ordering
         return transformed[self.feature_names]
 
     def _transform_internal(self, X):
         df = X.copy()
         
-        # 1. Parse comma-separated list columns
+        # Parse comma-separated list columns
         def parse_comma_separated(val):
             if pd.isna(val):
                 return set()
@@ -74,7 +74,7 @@ class CareerFeaturePipeline(BaseEstimator, TransformerMixin):
             
         skills_parsed = df['skills'].apply(parse_comma_separated)
         
-        # Skill indicators
+        # Individual skill indicators
         for skill in self.skills_list:
             col_name = f'skill_{skill.lower().replace(" ", "_").replace("/", "_")}'
             df[col_name] = skills_parsed.apply(lambda x: 1.0 if skill in x else 0.0)
@@ -88,10 +88,10 @@ class CareerFeaturePipeline(BaseEstimator, TransformerMixin):
         df['soft_skills_ratio'] = np.where(total_skills_count > 0, soft_skills_count / total_skills_count, 0.0)
         df['total_skills_count'] = total_skills_count.astype(float)
         
-        # 2. Parse interests
+        # Parse interests
         interests_parsed = df['interests'].apply(parse_comma_separated)
         
-        # Interest indicators
+        # Individual interest indicators
         for interest in self.interests_list:
             col_name = f'interest_{interest.lower().replace(" ", "_")}'
             df[col_name] = interests_parsed.apply(lambda x: 1.0 if interest in x else 0.0)
@@ -103,16 +103,16 @@ class CareerFeaturePipeline(BaseEstimator, TransformerMixin):
             df[f'interest_{profile}_density'] = np.where(total_interests_count > 0, count / total_interests_count, 0.0)
         df['total_interests_count'] = total_interests_count.astype(float)
         
-        # 3. Traits normalization
+        # Traits normalization
         traits_scaled = self.scaler_traits.transform(df[['analytical', 'creative', 'social']])
         df['analytical_scaled'] = traits_scaled[:, 0]
         df['creative_scaled'] = traits_scaled[:, 1]
         df['social_scaled'] = traits_scaled[:, 2]
         
-        # 4. Education encoding
+        # Education encoding
         df['education_encoded'] = df['education'].map(self.education_map).fillna(1.0).astype(float)
         
-        # 5. Experience scaling
+        # Experience scaling
         df['experience_scaled'] = self.scaler_experience.transform(df[['experience']])[:, 0]
         
         # Drop raw columns
